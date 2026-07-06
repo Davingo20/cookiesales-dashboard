@@ -1,0 +1,14 @@
+relationship 6c338012-92ed-416b-ad89-a31aa817442b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: financials.Date
+	toColumn: LocalDateTable_be666606-26ac-42ae-b807-221c13334662.Date
+
+relationship f23c33cd-ae8d-43f8-8244-5697b4541261
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Data.Date
+	toColumn: LocalDateTable_671e9aa2-b32a-4d25-9a58-864a24489ec5.Date
+
+relationship AutoDetected_1f46a18d-b4e9-495d-9f10-80a59787f1fc
+	fromColumn: Data.Country
+	toColumn: Managers.Country
+

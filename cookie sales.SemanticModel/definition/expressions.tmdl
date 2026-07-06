@@ -1,0 +1,11 @@
+expression '?ref_=chtmvm_ql_3' =
+		let
+		    Source = Web.Contents("https://www.imdb.com/chart/top/?ref_=chtmvm_ql_3")
+		in
+		    Source
+	lineageTag: 91f9286c-7072-455b-8e8b-1983a445c095
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+

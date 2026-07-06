@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "cookie sales"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b46c06ac-dea6-41d9-a4b1-83906a16e71a"
+  }
+}

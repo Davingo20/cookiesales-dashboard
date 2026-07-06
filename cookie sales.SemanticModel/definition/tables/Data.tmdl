@@ -1,0 +1,141 @@
+table Data
+	lineageTag: 9cc0e2d5-57bf-4255-9403-9937b5ed68bd
+
+	measure 'Total Units' = SUM(Data[Units Sold])
+		formatString: 0
+		lineageTag: fd57a02f-3017-4085-86a2-bdd08fdc2ef1
+
+	measure 'Total Sales' = SUM(Data[Sale])
+		formatString: 0
+		lineageTag: fe260016-c25f-42a3-9a42-664d2b99b37c
+
+	measure 'Total Profit' = SUM(Data[Profit])
+		formatString: 0
+		lineageTag: e044e85c-c9db-49fe-be29-470d9070701a
+
+	measure 'Total Cost' = SUM(Data[Cost])
+		formatString: 0
+		lineageTag: 37dfc867-8263-44b4-b28f-a686fba161d8
+
+	measure Products = DISTINCTCOUNT(Data[Product])
+		formatString: 0
+		lineageTag: 0cb8b46b-4a15-47f2-bdd1-a3963bdd9b3f
+
+	measure Countries = DISTINCTCOUNT(Data[Country])
+		formatString: 0
+		lineageTag: fee1bb34-91db-4f11-8401-48490212b8cd
+
+	column Country
+		dataType: string
+		lineageTag: 582777e5-bd83-4972-a547-1265075e4a0d
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units Sold'
+		dataType: int64
+		formatString: 0
+		lineageTag: 84e31f34-2448-4f01-95e1-b1f1b37db0c0
+		summarizeBy: sum
+		sourceColumn: Units Sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sale
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d0c5f9c-4838-4fec-b636-74a851a22569
+		summarizeBy: sum
+		sourceColumn: Sale
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cost
+		dataType: int64
+		formatString: 0
+		lineageTag: 36fee506-e718-43e4-a109-cb048dd57218
+		summarizeBy: sum
+		sourceColumn: Cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column Profit
+		dataType: double
+		lineageTag: c9c4f267-2842-4629-8caf-4d4c4606cde1
+		summarizeBy: sum
+		sourceColumn: Profit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9a89358c-52b4-46b5-b5f8-b0c3a38ca510
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: f23c33cd-ae8d-43f8-8244-5697b4541261
+			defaultHierarchy: LocalDateTable_671e9aa2-b32a-4d25-9a58-864a24489ec5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Product
+		dataType: string
+		lineageTag: 5e434a12-4919-40a1-8363-4be91433a6bf
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Selling Price' = Data[Sale] - Data[Profit]
+		lineageTag: f6b8dcda-0d49-4fb8-99ab-d247c7036928
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Managers.Manager'
+		dataType: string
+		lineageTag: e8b1b567-554d-4c0d-8728-39b851b80d74
+		summarizeBy: none
+		sourceColumn: Managers.Manager
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Data = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\Reali\Downloads\Think_Financials.xlsx"), null, true),
+				    Table3_Table = Source{[Item="Table3",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Table3_Table,{{"Country", type text}, {"Units Sold", Int64.Type}, {"Sale", Int64.Type}, {"Cost", type number}, {"Profit", type number}, {"Date", type date}, {"Product", type text}, {"Column1", type text}, {"Language", type text}}),
+				    #"Merged Columns" = Table.CombineColumns(#"Changed Type",{"Product", "Column1"},Combiner.CombineTextByDelimiter(" ", QuoteStyle.None),"Product"),
+				    #"Capitalized Each Word" = Table.TransformColumns(#"Merged Columns",{{"Product", Text.Proper, type text}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Capitalized Each Word",{{"Product", Text.Trim, type text}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Trimmed Text", each true),
+				    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "New Cost", each [Sale]-[Profit]),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"Language"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Country", "Units Sold", "Sale", "Cost", "New Cost", "Profit", "Date", "Product"}),
+				    #"Added Conditional Column" = Table.AddColumn(#"Reordered Columns", "Final Cost", each if [Cost] = null then [New Cost] else [Cost]),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Added Conditional Column",{"Country", "Units Sold", "Sale", "Cost", "New Cost", "Final Cost", "Profit", "Date", "Product"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns1",{"Cost", "New Cost"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns1",{{"Final Cost", "Cost"}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Renamed Columns",{{"Cost", Int64.Type}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Changed Type1", {"Country"}, Managers, {"Country"}, "Managers", JoinKind.LeftOuter),
+				    #"Reordered Columns2" = Table.ReorderColumns(#"Merged Queries",{"Country", "Managers", "Units Sold", "Sale", "Cost", "Profit", "Date", "Product"}),
+				    #"Expanded Managers" = Table.ExpandTableColumn(#"Reordered Columns2", "Managers", {"Manager"}, {"Managers.Manager"})
+				in
+				    #"Expanded Managers"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

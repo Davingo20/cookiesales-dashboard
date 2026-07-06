@@ -1,0 +1,102 @@
+table 'List of FIFA World Cup finals'
+	isHidden
+	lineageTag: 7110a8b5-e647-4efa-a6bd-6eed86f5d833
+
+	column Year
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bb60e70f-711c-41ad-9d8c-854f21018ea6
+		summarizeBy: sum
+		sourceColumn: Year
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Winners
+		dataType: string
+		isHidden
+		lineageTag: 5ef1ec22-83b7-4157-b26f-d0de30e22798
+		summarizeBy: none
+		sourceColumn: Winners
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Score
+		dataType: string
+		isHidden
+		lineageTag: 4ae99fed-7f7c-44b1-a55c-2780062e6187
+		summarizeBy: none
+		sourceColumn: Score
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Runners-up
+		dataType: string
+		isHidden
+		lineageTag: fcee25c1-b56a-493e-80d7-56f35fe288f3
+		summarizeBy: none
+		sourceColumn: Runners-up
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Venue
+		dataType: string
+		isHidden
+		lineageTag: 95010059-2640-4d78-bb2c-0716ce58d51b
+		summarizeBy: none
+		sourceColumn: Venue
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Location
+		dataType: string
+		isHidden
+		lineageTag: 9aac4b67-ce31-4c74-adcd-2b921ce4be29
+		summarizeBy: none
+		sourceColumn: Location
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Attendance
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3e7b27b1-2f52-48f0-8b99-3a3fcf5c84f2
+		summarizeBy: sum
+		sourceColumn: Attendance
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'List of FIFA World Cup finals' = m
+		mode: import
+		source =
+				let
+				    Source = Web.BrowserContents("https://en.wikipedia.org/wiki/List_of_FIFA_World_Cup_finals"),
+				    #"Extracted Table From Html" = Html.Table(Source, {{"Column1", "TABLE.sortable.plainrowheaders.wikitable:nth-child(17) > * > TR > :nth-child(1)"}, {"Column2", "TABLE.sortable.plainrowheaders.wikitable:nth-child(17) > * > TR > :nth-child(2)"}, {"Column3", "TABLE.sortable.plainrowheaders.wikitable:nth-child(17) > * > TR > :nth-child(3)"}, {"Column4", "TABLE.sortable.plainrowheaders.wikitable:nth-child(17) > * > TR > :nth-child(4)"}, {"Column5", "TABLE.sortable.plainrowheaders.wikitable:nth-child(17) > * > TR > :nth-child(5)"}, {"Column6", "TABLE.sortable.plainrowheaders.wikitable:nth-child(17) > * > TR > :nth-child(6)"}, {"Column7", "TABLE.sortable.plainrowheaders.wikitable:nth-child(17) > * > TR > :nth-child(7)"}, {"Column8", "TABLE.sortable.plainrowheaders.wikitable:nth-child(17) > * > TR > :nth-child(8)"}}, [RowSelector="TABLE.sortable.plainrowheaders.wikitable:nth-child(17) > * > TR"]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Extracted Table From Html", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Year", Int64.Type}, {"Winners", type text}, {"Score", type text}, {"Runners-up", type text}, {"Venue", type text}, {"Location", type text}, {"Attendance", Int64.Type}, {"Ref.", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Ref."}),
+				    #"Removed Bottom Rows" = Table.RemoveLastN(#"Removed Columns",1)
+				in
+				    #"Removed Bottom Rows"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

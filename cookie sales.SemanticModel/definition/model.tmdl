@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["List of FIFA World Cup finals","?ref_=chtmvm_ql_3","financials","Data","Managers"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'List of FIFA World Cup finals'
+ref table financials
+ref table DateTableTemplate_7d07c9cb-2581-47bc-914e-7fe31da04df8
+ref table LocalDateTable_be666606-26ac-42ae-b807-221c13334662
+ref table Data
+ref table LocalDateTable_671e9aa2-b32a-4d25-9a58-864a24489ec5
+ref table Managers
+
+ref cultureInfo en-US
+
